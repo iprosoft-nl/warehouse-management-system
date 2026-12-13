@@ -5,6 +5,7 @@
 /home/masum/dev/test/warehouse-management-system/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/adapters/restapi/WarehouseResourceTest.java
 /home/masum/dev/test/warehouse-management-system/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/domain/usecases/ArchiveWarehouseUseCaseTest.java
 /home/masum/dev/test/warehouse-management-system/java-assignment/src/test/java/com/fulfilment/application/monolith/stores/LegacyStoreManagerGatewayTest.java
+/home/masum/dev/test/warehouse-management-system/java-assignment/src/test/java/com/fulfilment/application/monolith/fulfillment/FulfillmentAssociationTest.java
 /home/masum/dev/test/warehouse-management-system/java-assignment/src/test/java/com/fulfilment/application/monolith/stores/StoreEndpointTest.java
 /home/masum/dev/test/warehouse-management-system/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/adapters/database/DbWarehouseTest.java
 /home/masum/dev/test/warehouse-management-system/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/adapters/restapi/WarehouseEndpointIT.java

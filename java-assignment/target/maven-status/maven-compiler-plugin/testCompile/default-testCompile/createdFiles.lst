@@ -1,6 +1,7 @@
 com/fulfilment/application/monolith/warehouses/domain/usecases/ArchiveWarehouseUseCaseTest.class
 com/fulfilment/application/monolith/products/ProductEndpointTest.class
 com/fulfilment/application/monolith/warehouses/domain/usecases/CreateWarehouseUseCaseTest$InMemoryWarehouseStore.class
+com/fulfilment/application/monolith/fulfillment/FulfillmentAssociationTest.class
 com/fulfilment/application/monolith/stores/StoreEndpointTest.class
 com/fulfilment/application/monolith/location/LocationGatewayTest.class
 com/fulfilment/application/monolith/products/ProductErrorMapperTest.class

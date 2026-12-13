@@ -30,6 +30,20 @@ Execute the Maven build on the root of the project:
 ./mvnw package
 ```
 
+## Fulfillment associations
+
+Create an association with `POST /fulfillment-associations`, passing database IDs for a product, store, and active warehouse:
+
+```json
+{
+  "productId": 1,
+  "storeId": 1,
+  "warehouseId": 2
+}
+```
+
+List the associations for a store with `GET /fulfillment-associations/store/{storeId}`. Remove an association with `DELETE /fulfillment-associations/{associationId}`. Creation returns `409` for duplicate associations or archived warehouses, `404` for missing records, and `422` when a limit is exceeded. A product can use two warehouses per store, a store can use three distinct warehouses, and a warehouse can serve five distinct products.
+
 ## Running the demo
 
 ### Live coding with Quarkus

@@ -1,3 +1,4 @@
+com/fulfilment/application/monolith/fulfillment/FulfillmentAssociation.class
 com/fulfilment/application/monolith/warehouses/domain/ports/ReplaceWarehouseOperation.class
 com/fulfilment/application/monolith/warehouses/adapters/database/WarehouseRepository.class
 com/fulfilment/application/monolith/warehouses/domain/models/Location.class
@@ -8,6 +9,7 @@ com/fulfilment/application/monolith/products/Product.class
 com/fulfilment/application/monolith/warehouses/domain/usecases/ArchiveWarehouseUseCase.class
 com/fulfilment/application/monolith/products/ProductResource$ErrorMapper.class
 com/fulfilment/application/monolith/warehouses/adapters/restapi/WarehouseResourceImpl.class
+com/fulfilment/application/monolith/fulfillment/FulfillmentAssociationResponse.class
 com/fulfilment/application/monolith/products/ProductRepository.class
 com/fulfilment/application/monolith/warehouses/domain/ports/ArchiveWarehouseOperation.class
 com/warehouse/api/WarehouseResource.class
@@ -17,10 +19,14 @@ com/fulfilment/application/monolith/stores/LegacyStoreManagerGateway.class
 com/fulfilment/application/monolith/stores/StoreAfterCommit$1.class
 com/fulfilment/application/monolith/warehouses/domain/usecases/CreateWarehouseUseCase.class
 com/fulfilment/application/monolith/stores/StoreResource$ErrorMapper.class
+com/fulfilment/application/monolith/fulfillment/FulfillmentAssociationRequest.class
 com/fulfilment/application/monolith/stores/StoreAfterCommit.class
 com/fulfilment/application/monolith/stores/StoreResource.class
 com/fulfilment/application/monolith/warehouses/domain/ports/WarehouseStore.class
 com/fulfilment/application/monolith/warehouses/domain/usecases/ReplaceWarehouseUseCase.class
+com/fulfilment/application/monolith/fulfillment/FulfillmentAssociationRepository.class
 com/fulfilment/application/monolith/stores/Store.class
 com/fulfilment/application/monolith/warehouses/domain/models/Warehouse.class
+com/fulfilment/application/monolith/fulfillment/FulfillmentAssociationService.class
 com/fulfilment/application/monolith/warehouses/adapters/database/DbWarehouse.class
+com/fulfilment/application/monolith/fulfillment/FulfillmentAssociationResource.class
