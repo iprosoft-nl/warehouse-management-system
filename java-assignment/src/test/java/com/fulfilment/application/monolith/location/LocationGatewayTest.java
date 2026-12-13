@@ -23,4 +23,15 @@ public class LocationGatewayTest {
         () -> new LocationGateway().resolveByIdentifier("MISSING"));
     assertEquals(404, exception.getResponse().getStatus());
   }
+
+  @Test
+  public void testWhenResolveNullOrBlankLocationShouldReturnNotFound() {
+    var gateway = new LocationGateway();
+
+    var nullException = assertThrows(WebApplicationException.class, () -> gateway.resolveByIdentifier(null));
+    var blankException = assertThrows(WebApplicationException.class, () -> gateway.resolveByIdentifier(" "));
+
+    assertEquals(404, nullException.getResponse().getStatus());
+    assertEquals(404, blankException.getResponse().getStatus());
+  }
 }

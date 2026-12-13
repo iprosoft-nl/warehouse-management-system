@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateWarehouseUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java-code-assignment</a> &gt; <a href="index.source.html" class="el_package">com.fulfilment.application.monolith.warehouses.domain.usecases</a> &gt; <span class="el_source">CreateWarehouseUseCase.java</span></div><h1>CreateWarehouseUseCase.java</h1><pre class="source lang-java linenums">package com.fulfilment.application.monolith.warehouses.domain.usecases;
+
+import com.fulfilment.application.monolith.warehouses.domain.models.Warehouse;
+import com.fulfilment.application.monolith.warehouses.domain.ports.CreateWarehouseOperation;
+import com.fulfilment.application.monolith.warehouses.domain.ports.WarehouseStore;
+import com.fulfilment.application.monolith.warehouses.domain.ports.LocationResolver;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
+import java.time.LocalDateTime;
+
+@ApplicationScoped
+public class CreateWarehouseUseCase implements CreateWarehouseOperation {
+
+  private final WarehouseStore warehouseStore;
+  private final LocationResolver locationResolver;
+
+<span class="fc" id="L18">  public CreateWarehouseUseCase(WarehouseStore warehouseStore, LocationResolver locationResolver) {</span>
+<span class="fc" id="L19">    this.warehouseStore = warehouseStore;</span>
+<span class="fc" id="L20">    this.locationResolver = locationResolver;</span>
+<span class="fc" id="L21">  }</span>
+
+  @Override
+  @Transactional
+  public void create(Warehouse warehouse) {
+<span class="fc" id="L26">    validateCommonFields(warehouse);</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">    if (warehouseStore.findByBusinessUnitCode(warehouse.businessUnitCode) != null) {</span>
+<span class="fc" id="L28">      throw new WebApplicationException(&quot;An active warehouse already uses business unit code '&quot; + warehouse.businessUnitCode + &quot;'.&quot;, 409);</span>
+    }
+<span class="fc" id="L30">    var location = locationResolver.resolveByIdentifier(warehouse.location);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">    if (warehouseStore.countActiveAtLocation(warehouse.location) &gt;= location.maxNumberOfWarehouses) {</span>
+<span class="fc" id="L32">      throw new WebApplicationException(&quot;The maximum number of active warehouses at location '&quot; + warehouse.location + &quot;' has been reached.&quot;, 422);</span>
+    }
+<span class="fc bfc" id="L34" title="All 2 branches covered.">    if ((long) warehouseStore.sumActiveCapacityAtLocation(warehouse.location) + warehouse.capacity &gt; location.maxCapacity) {</span>
+<span class="fc" id="L35">      throw new WebApplicationException(&quot;Warehouse capacity exceeds the remaining capacity at location '&quot; + warehouse.location + &quot;'.&quot;, 422);</span>
+    }
+<span class="fc bfc" id="L37" title="All 2 branches covered.">    if (warehouse.stock &gt; warehouse.capacity) {</span>
+<span class="fc" id="L38">      throw new WebApplicationException(&quot;Warehouse capacity must be at least its stock.&quot;, 422);</span>
+    }
+<span class="fc" id="L40">    warehouse.id = null;</span>
+<span class="fc" id="L41">    warehouse.createdAt = LocalDateTime.now();</span>
+<span class="fc" id="L42">    warehouse.archivedAt = null;</span>
+<span class="fc" id="L43">    warehouseStore.create(warehouse);</span>
+<span class="fc" id="L44">  }</span>
+
+  static void validateCommonFields(Warehouse warehouse) {
+<span class="pc bpc" id="L47" title="1 of 6 branches missed.">    if (warehouse == null || warehouse.businessUnitCode == null || warehouse.businessUnitCode.isBlank()) {</span>
+<span class="fc" id="L48">      throw new WebApplicationException(&quot;Business unit code is required.&quot;, 422);</span>
+    }
+<span class="fc bfc" id="L50" title="All 4 branches covered.">    if (warehouse.location == null || warehouse.location.isBlank()) {</span>
+<span class="fc" id="L51">      throw new WebApplicationException(&quot;Location is required.&quot;, 422);</span>
+    }
+<span class="fc bfc" id="L53" title="All 4 branches covered.">    if (warehouse.capacity == null || warehouse.capacity &lt;= 0) {</span>
+<span class="fc" id="L54">      throw new WebApplicationException(&quot;Warehouse capacity must be greater than zero.&quot;, 422);</span>
+    }
+<span class="fc bfc" id="L56" title="All 4 branches covered.">    if (warehouse.stock == null || warehouse.stock &lt; 0) {</span>
+<span class="fc" id="L57">      throw new WebApplicationException(&quot;Warehouse stock cannot be negative.&quot;, 422);</span>
+    }
+<span class="fc" id="L59">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

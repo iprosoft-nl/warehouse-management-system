@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WarehouseRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java-code-assignment</a> &gt; <a href="index.source.html" class="el_package">com.fulfilment.application.monolith.warehouses.adapters.database</a> &gt; <span class="el_source">WarehouseRepository.java</span></div><h1>WarehouseRepository.java</h1><pre class="source lang-java linenums">package com.fulfilment.application.monolith.warehouses.adapters.database;
+
+import com.fulfilment.application.monolith.warehouses.domain.models.Warehouse;
+import com.fulfilment.application.monolith.warehouses.domain.ports.WarehouseStore;
+import io.quarkus.hibernate.orm.panache.PanacheRepository;
+import jakarta.enterprise.context.ApplicationScoped;
+import java.util.List;
+
+@ApplicationScoped
+<span class="fc" id="L10">public class WarehouseRepository implements WarehouseStore, PanacheRepository&lt;DbWarehouse&gt; {</span>
+
+  @Override
+  public List&lt;Warehouse&gt; getAll() {
+<span class="fc" id="L14">    return this.list(&quot;archivedAt is null&quot;).stream().map(DbWarehouse::toWarehouse).toList();</span>
+  }
+
+  @Override
+  public void create(Warehouse warehouse) {
+<span class="fc" id="L19">    var entity = DbWarehouse.fromWarehouse(warehouse);</span>
+<span class="fc" id="L20">    entity.id = null;</span>
+<span class="fc" id="L21">    persist(entity);</span>
+<span class="fc" id="L22">    warehouse.id = entity.id;</span>
+<span class="fc" id="L23">  }</span>
+
+  @Override
+  public void update(Warehouse warehouse) {
+<span class="fc bfc" id="L27" title="All 2 branches covered.">    if (warehouse.id == null) {</span>
+<span class="fc" id="L28">      throw new IllegalArgumentException(&quot;Warehouse technical id is required for update.&quot;);</span>
+    }
+<span class="fc" id="L30">    var entity = findById(warehouse.id);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">    if (entity == null) {</span>
+<span class="fc" id="L32">      throw new jakarta.ws.rs.WebApplicationException(&quot;Warehouse with id '&quot; + warehouse.id + &quot;' does not exist.&quot;, 404);</span>
+    }
+<span class="fc" id="L34">    entity.businessUnitCode = warehouse.businessUnitCode;</span>
+<span class="fc" id="L35">    entity.location = warehouse.location;</span>
+<span class="fc" id="L36">    entity.capacity = warehouse.capacity;</span>
+<span class="fc" id="L37">    entity.stock = warehouse.stock;</span>
+<span class="fc" id="L38">    entity.createdAt = warehouse.createdAt;</span>
+<span class="fc" id="L39">    entity.archivedAt = warehouse.archivedAt;</span>
+<span class="fc" id="L40">  }</span>
+
+  @Override
+  public void remove(Warehouse warehouse) {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">    if (warehouse.id != null) {</span>
+<span class="fc" id="L45">      deleteById(warehouse.id);</span>
+    }
+<span class="fc" id="L47">  }</span>
+
+  @Override
+  public Warehouse findByBusinessUnitCode(String buCode) {
+<span class="fc" id="L51">    return find(&quot;businessUnitCode = ?1 and archivedAt is null&quot;, buCode).firstResultOptional()</span>
+<span class="fc" id="L52">        .map(DbWarehouse::toWarehouse).orElse(null);</span>
+  }
+
+  @Override
+  public Warehouse findWarehouseById(Long id) {
+<span class="fc" id="L57">    var entity = findById(id);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">    return entity == null ? null : entity.toWarehouse();</span>
+  }
+
+  @Override
+  public long countActiveAtLocation(String location) {
+<span class="fc" id="L63">    return count(&quot;location = ?1 and archivedAt is null&quot;, location);</span>
+  }
+
+  @Override
+  public int sumActiveCapacityAtLocation(String location) {
+<span class="fc" id="L68">    return list(&quot;location = ?1 and archivedAt is null&quot;, location).stream()</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        .map(entity -&gt; entity.capacity == null ? 0 : entity.capacity).mapToInt(Integer::intValue).sum();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

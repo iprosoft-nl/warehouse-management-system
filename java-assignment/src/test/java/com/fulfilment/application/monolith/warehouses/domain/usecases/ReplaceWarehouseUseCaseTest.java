@@ -56,6 +56,56 @@ class ReplaceWarehouseUseCaseTest {
     assertEquals(422, exception.getResponse().getStatus());
   }
 
+  @Test
+  void rejectsReplacementWhenNoActiveWarehouseUsesTheCode() {
+    var store = new Store();
+    var useCase = new ReplaceWarehouseUseCase(store, id -> new Location(id, 1, 100));
+
+    var exception = assertThrows(WebApplicationException.class,
+        () -> useCase.replace(warehouse(null, "WH-MISSING", 50, 20)));
+
+    assertEquals(404, exception.getResponse().getStatus());
+  }
+
+  @Test
+  void rejectsReplacementAtDifferentLocation() {
+    var store = new Store();
+    store.rows.add(warehouse(1L, "WH-1", 40, 20));
+    var replacement = warehouse(null, "WH-1", 50, 20);
+    replacement.location = "OTHER";
+    var useCase = new ReplaceWarehouseUseCase(store, id -> new Location(id, 1, 100));
+
+    var exception = assertThrows(WebApplicationException.class, () -> useCase.replace(replacement));
+
+    assertEquals(422, exception.getResponse().getStatus());
+  }
+
+  @Test
+  void rejectsReplacementExceedingLocationCapacity() {
+    var store = new Store();
+    store.rows.add(warehouse(1L, "WH-1", 40, 20));
+    var useCase = new ReplaceWarehouseUseCase(store, id -> new Location(id, 1, 45));
+
+    var exception = assertThrows(WebApplicationException.class,
+        () -> useCase.replace(warehouse(null, "WH-1", 50, 20)));
+
+    assertEquals(422, exception.getResponse().getStatus());
+  }
+
+  @Test
+  void replacementRemainsWithinExistingLocationCapacity() {
+    var store = new Store();
+    store.rows.add(warehouse(1L, "WH-1", 40, 20));
+    var useCase = new ReplaceWarehouseUseCase(store, id -> new Location(id, 1, 50));
+    var replacement = warehouse(null, "WH-1", 45, 20);
+
+    useCase.replace(replacement);
+
+    assertEquals(2, store.rows.size());
+    assertNotNull(store.rows.get(0).archivedAt);
+    assertEquals(45, replacement.capacity);
+  }
+
   private static Warehouse warehouse(Long id, String code, int capacity, int stock) {
     var warehouse = new Warehouse();
     warehouse.id = id;

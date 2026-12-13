@@ -62,10 +62,101 @@ class CreateWarehouseUseCaseTest {
     assertEquals(422, exception.getResponse().getStatus());
   }
 
+  @Test
+  void rejectsMissingOrBlankBusinessUnitCode() {
+    var store = new InMemoryWarehouseStore();
+    var useCase = new CreateWarehouseUseCase(store, id -> new Location(id, 2, 100));
+    var missing = warehouse("WH-1", 20, 10);
+    missing.businessUnitCode = null;
+
+    var missingException = assertThrows(WebApplicationException.class, () -> useCase.create(missing));
+    var blankException = assertThrows(WebApplicationException.class,
+        () -> useCase.create(warehouse(" ", 20, 10)));
+
+    assertEquals(422, missingException.getResponse().getStatus());
+    assertEquals(422, blankException.getResponse().getStatus());
+  }
+
+  @Test
+  void rejectsMissingOrBlankLocation() {
+    var store = new InMemoryWarehouseStore();
+    var useCase = new CreateWarehouseUseCase(store, id -> new Location(id, 2, 100));
+    var missing = warehouse("WH-1", 20, 10);
+    missing.location = null;
+
+    var missingException = assertThrows(WebApplicationException.class, () -> useCase.create(missing));
+    var blankException = assertThrows(WebApplicationException.class,
+        () -> useCase.create(warehouse("WH-2", 20, 10, " ")));
+
+    assertEquals(422, missingException.getResponse().getStatus());
+    assertEquals(422, blankException.getResponse().getStatus());
+  }
+
+  @Test
+  void rejectsMissingZeroOrNegativeCapacity() {
+    var store = new InMemoryWarehouseStore();
+    var useCase = new CreateWarehouseUseCase(store, id -> new Location(id, 2, 100));
+    var missing = warehouse("WH-1", 20, 10);
+    missing.capacity = null;
+
+    var missingException = assertThrows(WebApplicationException.class, () -> useCase.create(missing));
+    var zeroException = assertThrows(WebApplicationException.class,
+        () -> useCase.create(warehouse("WH-2", 0, 0)));
+    var negativeException = assertThrows(WebApplicationException.class,
+        () -> useCase.create(warehouse("WH-3", -1, 0)));
+
+    assertEquals(422, missingException.getResponse().getStatus());
+    assertEquals(422, zeroException.getResponse().getStatus());
+    assertEquals(422, negativeException.getResponse().getStatus());
+  }
+
+  @Test
+  void rejectsMissingOrNegativeStock() {
+    var store = new InMemoryWarehouseStore();
+    var useCase = new CreateWarehouseUseCase(store, id -> new Location(id, 2, 100));
+    var missing = warehouse("WH-1", 20, 10);
+    missing.stock = null;
+
+    var missingException = assertThrows(WebApplicationException.class, () -> useCase.create(missing));
+    var negativeException = assertThrows(WebApplicationException.class,
+        () -> useCase.create(warehouse("WH-2", 20, -1)));
+
+    assertEquals(422, missingException.getResponse().getStatus());
+    assertEquals(422, negativeException.getResponse().getStatus());
+  }
+
+  @Test
+  void rejectsWhenLocationAlreadyHasMaximumWarehouses() {
+    var store = new InMemoryWarehouseStore();
+    store.created.add(warehouse("WH-EXISTING", 10, 5));
+    var useCase = new CreateWarehouseUseCase(store, id -> new Location(id, 1, 100));
+
+    var exception = assertThrows(WebApplicationException.class,
+        () -> useCase.create(warehouse("WH-NEW", 10, 5)));
+
+    assertEquals(422, exception.getResponse().getStatus());
+  }
+
+  @Test
+  void rejectsWhenCombinedCapacityExceedsLocationMaximum() {
+    var store = new InMemoryWarehouseStore();
+    store.created.add(warehouse("WH-EXISTING", 60, 5));
+    var useCase = new CreateWarehouseUseCase(store, id -> new Location(id, 3, 100));
+
+    var exception = assertThrows(WebApplicationException.class,
+        () -> useCase.create(warehouse("WH-NEW", 41, 5)));
+
+    assertEquals(422, exception.getResponse().getStatus());
+  }
+
   private static Warehouse warehouse(String code, int capacity, int stock) {
+    return warehouse(code, capacity, stock, "TEST");
+  }
+
+  private static Warehouse warehouse(String code, int capacity, int stock, String location) {
     var warehouse = new Warehouse();
     warehouse.businessUnitCode = code;
-    warehouse.location = "TEST";
+    warehouse.location = location;
     warehouse.capacity = capacity;
     warehouse.stock = stock;
     return warehouse;
