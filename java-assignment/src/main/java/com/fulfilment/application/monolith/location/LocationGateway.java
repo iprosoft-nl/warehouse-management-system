@@ -4,7 +4,10 @@ import com.fulfilment.application.monolith.warehouses.domain.models.Location;
 import com.fulfilment.application.monolith.warehouses.domain.ports.LocationResolver;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.WebApplicationException;
 
+@ApplicationScoped
 public class LocationGateway implements LocationResolver {
 
   private static final List<Location> locations = new ArrayList<>();
@@ -22,7 +25,12 @@ public class LocationGateway implements LocationResolver {
 
   @Override
   public Location resolveByIdentifier(String identifier) {
-    // TODO implement this method
-    throw new UnsupportedOperationException("Unimplemented method 'resolveByIdentifier'");
+    if (identifier == null || identifier.isBlank()) {
+      throw new WebApplicationException("Location identifier is required.", 404);
+    }
+    return locations.stream()
+        .filter(location -> location.identification.equals(identifier))
+        .findFirst()
+        .orElseThrow(() -> new WebApplicationException("Location '" + identifier + "' does not exist.", 404));
   }
 }

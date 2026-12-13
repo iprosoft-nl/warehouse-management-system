@@ -14,4 +14,10 @@ public interface WarehouseStore {
   void remove(Warehouse warehouse);
 
   Warehouse findByBusinessUnitCode(String buCode);
+
+  Warehouse findWarehouseById(Long id);
+
+  long countActiveAtLocation(String location);
+
+  int sumActiveCapacityAtLocation(String location);
 }

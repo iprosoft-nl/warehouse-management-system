@@ -1,6 +1,7 @@
 package com.fulfilment.application.monolith.stores;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -22,9 +23,8 @@ public class LegacyStoreManagerGateway {
       // Step 1: Create a temporary file
       Path tempFile;
 
-      tempFile = Files.createTempFile(store.name, ".txt");
-
-      System.out.println("Temporary file created at: " + tempFile.toString());
+      String prefix = store.name == null ? "store" : store.name;
+      tempFile = Files.createTempFile(prefix.length() < 3 ? (prefix + "___").substring(0, 3) : prefix, ".txt");
 
       // Step 2: Write data to the temporary file
       String content =
@@ -33,19 +33,15 @@ public class LegacyStoreManagerGateway {
               + " ] [ items on stock ="
               + store.quantityProductsInStock
               + "]";
-      Files.write(tempFile, content.getBytes());
-      System.out.println("Data written to temporary file.");
+      Files.writeString(tempFile, content);
 
       // Step 3: Optionally, read the data back to verify
-      String readContent = new String(Files.readAllBytes(tempFile));
-      System.out.println("Data read from temporary file: " + readContent);
+      Files.readString(tempFile);
 
       // Step 4: Delete the temporary file when done
       Files.delete(tempFile);
-      System.out.println("Temporary file deleted.");
-
-    } catch (Exception e) {
-      e.printStackTrace();
+    } catch (IOException e) {
+      throw new IllegalStateException("Failed to synchronize store with legacy system.", e);
     }
   }
 }

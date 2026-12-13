@@ -1,0 +1,182 @@
+{
+  "info": {
+    "name": "Warehouse & Store Management API",
+    "description": "Requests for the local Quarkus Warehouse, Store, and Product APIs. Set baseUrl if the app is not running at http://localhost:8080. Create requests save returned IDs for later requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Stores",
+      "item": [
+        {
+          "name": "List stores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/store", "host": ["{{baseUrl}}"], "path": ["store"] }
+          }
+        },
+        {
+          "name": "Get store by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/store/{{storeId}}", "host": ["{{baseUrl}}"], "path": ["store", "{{storeId}}"] }
+          }
+        },
+        {
+          "name": "Create store",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) {", "  pm.collectionVariables.set('storeId', pm.response.json().id);", "}"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Store\",\n  \"quantityProductsInStock\": 12\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/store", "host": ["{{baseUrl}}"], "path": ["store"] }
+          }
+        },
+        {
+          "name": "Replace store",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Store Updated\",\n  \"quantityProductsInStock\": 18\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/store/{{storeId}}", "host": ["{{baseUrl}}"], "path": ["store", "{{storeId}}"] }
+          }
+        },
+        {
+          "name": "Patch store",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Store Patched\",\n  \"quantityProductsInStock\": 20\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/store/{{storeId}}", "host": ["{{baseUrl}}"], "path": ["store", "{{storeId}}"] }
+          }
+        },
+        {
+          "name": "Delete store",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/store/{{storeId}}", "host": ["{{baseUrl}}"], "path": ["store", "{{storeId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/product", "host": ["{{baseUrl}}"], "path": ["product"] }
+          }
+        },
+        {
+          "name": "Get product by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/product/{{productId}}", "host": ["{{baseUrl}}"], "path": ["product", "{{productId}}"] }
+          }
+        },
+        {
+          "name": "Create product",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) {", "  pm.collectionVariables.set('productId', pm.response.json().id);", "}"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Product\",\n  \"description\": \"Sample product created from Postman\",\n  \"price\": 12.50,\n  \"stock\": 20\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/product", "host": ["{{baseUrl}}"], "path": ["product"] }
+          }
+        },
+        {
+          "name": "Update product",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Product Updated\",\n  \"description\": \"Updated sample product\",\n  \"price\": 14.25,\n  \"stock\": 24\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/product/{{productId}}", "host": ["{{baseUrl}}"], "path": ["product", "{{productId}}"] }
+          }
+        },
+        {
+          "name": "Delete product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/product/{{productId}}", "host": ["{{baseUrl}}"], "path": ["product", "{{productId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Warehouses",
+      "item": [
+        {
+          "name": "List active warehouses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/warehouse", "host": ["{{baseUrl}}"], "path": ["warehouse"] }
+          }
+        },
+        {
+          "name": "Get warehouse by technical ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/warehouse/{{warehouseId}}", "host": ["{{baseUrl}}"], "path": ["warehouse", "{{warehouseId}}"] }
+          }
+        },
+        {
+          "name": "Create warehouse",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) {", "  pm.collectionVariables.set('warehouseId', pm.response.json().id);", "}"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"businessUnitCode\": \"MWH.POSTMAN.001\",\n  \"location\": \"AMSTERDAM-002\",\n  \"capacity\": 50,\n  \"stock\": 20\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/warehouse", "host": ["{{baseUrl}}"], "path": ["warehouse"] }
+          }
+        },
+        {
+          "name": "Replace warehouse MWH.001",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) {", "  pm.collectionVariables.set('replacementWarehouseId', pm.response.json().id);", "}"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"businessUnitCode\": \"MWH.001\",\n  \"location\": \"ZWOLLE-001\",\n  \"capacity\": 30,\n  \"stock\": 10\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/warehouse/MWH.001/replacement", "host": ["{{baseUrl}}"], "path": ["warehouse", "MWH.001", "replacement"] }
+          }
+        },
+        {
+          "name": "Archive warehouse by technical ID",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/warehouse/{{warehouseId}}", "host": ["{{baseUrl}}"], "path": ["warehouse", "{{warehouseId}}"] }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "storeId", "value": "1" },
+    { "key": "productId", "value": "1" },
+    { "key": "warehouseId", "value": "1" },
+    { "key": "replacementWarehouseId", "value": "" }
+  ]
+}

@@ -4,6 +4,9 @@ import com.fulfilment.application.monolith.warehouses.domain.models.Warehouse;
 import com.fulfilment.application.monolith.warehouses.domain.ports.ArchiveWarehouseOperation;
 import com.fulfilment.application.monolith.warehouses.domain.ports.WarehouseStore;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.WebApplicationException;
+import java.time.LocalDateTime;
 
 @ApplicationScoped
 public class ArchiveWarehouseUseCase implements ArchiveWarehouseOperation {
@@ -15,9 +18,12 @@ public class ArchiveWarehouseUseCase implements ArchiveWarehouseOperation {
   }
 
   @Override
+  @Transactional
   public void archive(Warehouse warehouse) {
-    // TODO implement this method
-
+    if (warehouse.archivedAt != null) {
+      throw new WebApplicationException("Warehouse is already archived.", 409);
+    }
+    warehouse.archivedAt = LocalDateTime.now();
     warehouseStore.update(warehouse);
   }
 }
