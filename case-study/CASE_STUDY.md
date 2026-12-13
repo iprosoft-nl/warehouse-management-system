@@ -6,12 +6,22 @@
 **Task**: Discuss the challenges in accurately tracking and allocating costs in a fulfillment environment. Think about what are important considerations for this, what are previous experiences that you have you could related to this problem and elaborate some questions and considerations
 
 **Questions you may have and considerations:**
+Tracking fulfillment costs gets messy fast because labor, freight, carrying costs, and overhead come from different systems and follow different accounting rules. Some items map straight to a warehouse or store, while shared costs need an agreed driver—like labor hours, pallet-days, or order volume. Without clear rules up front, two reports can both look right on paper and still contradict each other.
 
-I would start by agreeing what a “cost” means to Finance and at what level it needs to be reported. Labor, freight, inventory carrying cost, and overhead arrive from different systems and follow different accounting rules. Some costs can be assigned directly to a warehouse or store; shared costs need an agreed driver, such as labor hours, pallet-days, or order volume. If those rules are left implicit, two reports can both be internally consistent and still disagree.
+In past work, the biggest lesson has been agreeing on the allocation policy before building any charts or reports. Reporting can surface a disagreement, but it won't settle whether rent should be split by floor space, pallet-days, or order volume.
 
-A lesson I would bring to this work is to settle the allocation policy before building reports. A dashboard can make a disagreement visible; it cannot decide whether rent should be allocated by floor space, pallet-days, or order volume.
+I would also tie every cost entry back to its source and to immutable warehouse and store IDs. Names change and business codes get reused, so relying on labels or codes as historical keys causes trouble later.
 
-I would keep the underlying cost entries traceable to their source and to stable warehouse and store IDs. Business labels can change, and warehouse codes can be reused, so they should not be the only link to history. Before building the allocation, I’d ask: Are we reporting actuals, accruals, or both? How are transfers, returns, and shared transport handled? Which system owns each figure? What level of reconciliation is acceptable, and who signs off on the allocation rules? I would also confirm whether there is an existing ledger or cost model to extend; this application currently manages operational records rather than costs.
+**Questions & checks before building:**
+- Are we reporting actuals, accruals, or both?
+
+- How do we treat inter-site transfers, returns, and shared transport?
+
+- Which system is the source of truth for each number?
+
+- What reconciliation tolerance is acceptable, and who signs off on the rules?
+
+- Is there an existing ledger or cost model we can build on? Right now, the app tracks operational records rather than costs.
 
 ## Scenario 2: Cost Optimization Strategies
 **Situation**: The company wants to identify and implement cost optimization strategies for its fulfillment operations. The goal is to reduce overall costs without compromising service quality.
@@ -19,10 +29,9 @@ I would keep the underlying cost entries traceable to their source and to stable
 **Task**: Discuss potential cost optimization strategies for fulfillment operations and expected outcomes from that. How would you identify, prioritize and implement these strategies?
 
 **Questions you may have and considerations:**
+Before suggesting changes, I'd get a clean baseline: cost per order or unit, service levels, warehouse utilization, labor productivity, transfer distances, expedited shipping, and damage or stockout rates. From there, I'd dig into root causes—low utilization might point to footprint or network design, while heavy overtime might point to shift planning or demand spikes. Fixing the wrong symptom wastes effort.
 
-I would establish a baseline before proposing savings: cost per order or unit, service levels, warehouse utilization, labor productivity, transfer distance, expedited freight, and damage or stockout rates. Then I’d look for the drivers behind the numbers. Low utilization may point to a space or network decision; overtime may point to scheduling or demand variability. The remedy depends on the cause.
-
-I’d rank opportunities by expected savings, confidence in the estimate, implementation effort, and customer or operational risk. A pilot is useful when the outcome can be measured against a comparable period or site. I would track delivery time, availability, and damage alongside spend, with agreed service limits for judging the result. Before a pilot, I’d agree who owns the change, how long to measure it, and what result would justify rolling it out. I’d report cash savings separately from capacity freed for other work, since they affect the budget differently.
+To prioritize, I'd weigh expected savings, how confident we are in the numbers, implementation effort, and customer or operational risk. Where practical, I'd run a pilot against a comparable site or time period and watch delivery speed, stock availability, and damage rates alongside cost, with clear guardrails for success. Before starting a pilot, I'd lock down who owns it, how long it runs, and what results justify rolling it out. I'd also separate hard cash savings from freed capacity, since they play out differently in a budget.
 
 ## Scenario 3: Integration with Financial Systems
 **Situation**: The Cost Control Tool needs to integrate with existing financial systems to ensure accurate and timely cost data. The integration should support real-time data synchronization and reporting.
@@ -30,40 +39,29 @@ I’d rank opportunities by expected savings, confidence in the estimate, implem
 **Task**: Discuss the importance of integrating the Cost Control Tool with financial systems. What benefits the company would have from that and how would you ensure seamless integration and data synchronization?
 
 **Questions you may have and considerations:**
+Finance should own booked costs and accounting periods; the fulfillment tool should provide the operational context behind those numbers. Connecting them lets Finance reconcile spend by site, store, product, or activity, while giving operations faster visibility into how day-to-day choices impact cost—without manual re-entry or conflicting spreadsheets.
 
-The finance system should remain authoritative for booked costs and accounting periods; the fulfillment tool should supply the operational context that explains those costs. Linking the two gives Finance a way to reconcile spend by warehouse, store, product, or activity, and gives operations a more timely view of how decisions affect cost. It also reduces manual re-entry and competing spreadsheets.
-
-I would confirm the ERP and source systems, cost-center and account mappings, ownership of corrections, and the latency Finance actually needs. I’d set latency from each use case: operational alerts may need near-real-time data, while ledger close may work on a scheduled batch. For either event or batch delivery, I’d use stable IDs, idempotent imports, validation, retries, and a way to replay failures. Each transfer should reconcile control totals back to its source. A downstream delivery failure needs its own status and recovery path so everyone can see when the warehouse change committed and the finance sync is still pending. I’d also agree on alert ownership, retention, access controls, and recovery expectations before choosing an integration mechanism.
-
+I'd start by confirming the ERP and upstream sources, cost-center and GL account mappings, who owns corrections, and what latency Finance actually needs. Operational alerts may warrant near-real-time updates, whereas period close often fits a scheduled batch. For either pattern, I'd use stable IDs, idempotent loads, input validation, retries, and a way to replay failed items, with control totals reconciled back to the source. Failed syncs need visible status and a clear recovery path so teams can tell when a warehouse event saved locally versus when the finance sync is still pending. I'd also nail down alerting, retention, permissions, and recovery SLAs before picking the integration design.
 ## Scenario 4: Budgeting and Forecasting
 **Situation**: The company needs to develop budgeting and forecasting capabilities for its fulfillment operations. The goal is to predict future costs and allocate resources effectively.
 
 **Task**: Discuss the importance of budgeting and forecasting in fulfillment operations and what would you take into account designing a system to support accurate budgeting and forecasting?
 
 **Questions you may have and considerations:**
+A forecast isn't very useful if people can't see the assumptions behind it. I'd anchor costs to operational drivers—order volume and mix, labor hours, storage use, travel distance, energy, capacity, and seasonality—and factor in rate and contract changes (labor, fuel, rent, carrier rates), since volume can be spot-on and a forecast can still miss if unit rates shift.
 
-Forecasts are only useful when their assumptions are visible. I’d connect cost to operational drivers such as order volume and mix, labor hours, storage utilization, distance traveled, energy use, capacity, and seasonality. Rates and contracts matter too: a forecast can miss even when the volumes are right if labor, fuel, rent, or carrier prices have changed.
-
-The system should keep actuals, approved budgets, and forecasts separate, with versions and effective dates so a variance can be explained later. I’d ask who owns each assumption, how often the forecast changes, what horizon is needed, and which scenarios matter to planning. I’d show a range or a few explicit scenarios so uncertainty is visible. I would start with a small driver-based model, validate it against historical periods and finance-approved totals, and expand only when the data supports it. The current warehouse registry does not contain enough operating or cost history to produce a reliable forecast on its own.
-
+Actuals, approved budgets, and forecasts should stay separate, with versioning and effective dates so variances can be traced later. I'd clarify who owns each assumption, how often forecasts are updated, the planning horizon, and which scenarios matter, showing ranges or a few clear scenarios so uncertainty isn't hidden. Starting with a focused driver-based model, back-testing it against past periods and finance-approved totals, and expanding as data matures makes more sense than overbuilding early—especially since the current warehouse registry doesn't have enough operating or cost history on its own for reliable forecasting.
 ## Scenario 5: Cost Control in Warehouse Replacement
 **Situation**: The company is planning to replace an existing Warehouse with a new one. The new Warehouse will reuse the Business Unit Code of the old Warehouse. The old Warehouse will be archived, but its cost history must be preserved.
 
 **Task**: Discuss the cost control aspects of replacing a Warehouse. Why is it important to preserve cost history and how this relates to keeping the new Warehouse operation within budget?
 
 **Questions you may have and considerations:**
+Even when the business unit code is reused, the old and new warehouses need separate technical IDs. Past cost records should stay linked to the old warehouse ID—the business unit code is a reporting label, not a primary key to reassign to the new site. I'd record the replacement link and effective date, archive the old warehouse, and create the new one without rewriting historical cost rows. That way reports can show each warehouse's period cleanly or roll them up under the business unit when needed.
 
-The old and new warehouses need separate technical identities even though the business unit code is reused. Historical cost entries should continue to point to the old warehouse record; the code is a reporting label, not a key that should be reassigned to the new operation. I would record the replacement relationship and its effective date, archive the old record, and create the new one without rewriting the old cost history. Reports can then show each warehouse’s period separately and offer a combined business-unit view when that is useful.
-
-The replacement budget should cover transition costs alongside steady-state costs: parallel rent or operations, inventory movement, temporary transport, contract termination, decommissioning, and possible write-offs. I’d confirm with Finance when costs move to the new unit, how transferred inventory is valued, who owns overlapping spend, and whether the business-unit budget is annual or tied to a specific effective date. After the move, I’d compare actual cost and service measures with the approved plan and investigate variances while there is still time to act.
+The budget for the move also needs to cover transition costs alongside steady-state run costs: overlapping rent or operations, moving stock, temporary freight, contract exits, decommissioning, and write-offs. I'd check with Finance on when costs shift to the new site, how transferred inventory is valued, who owns overlap spend, and whether the business-unit budget runs annually or from a specific cutover date. Once live, I'd track actual cost and service metrics against plan and investigate variances early.
 
 ## Instructions for Candidates
 Before starting the case study, read the [BRIEFING.md](BRIEFING.md) to quickly understand the domain, entities, business rules, and other relevant details.
 
 **Analyze the Scenarios**: Carefully analyze each scenario and consider the tasks provided. To make informed decisions about the project's scope and ensure valuable outcomes, what key information would you seek to gather before defining the boundaries of the work? Your goal is to bridge technical aspects with business value, bringing a high level discussion; no need to deep dive.
-
-## Information I would gather before setting scope
-
-I’d first ask what decision this tool is expected to improve and how success will be measured: lower cost per order, fewer unexplained variances, a faster close, or better capacity planning. I’d map the current process with the people who operate warehouses and stores and the Finance team, then identify which system owns operational facts, booked costs, budgets, and forecasts.
-
-The next questions are about the reporting rules and boundaries: cost categories and allocation drivers; currency and accounting period; treatment of transfers, returns, and warehouse replacement; required reporting grain; and who approves changes to those rules. I’d also confirm the number of sites and transactions, required latency, historical retention, access and audit needs, integration failure handling, and support ownership. Finally, I’d agree what belongs in the first release and what can wait. The current application is a warehouse and store registry, so a cost ledger, financial integrations, and forecasting would each need explicit scope, source data, and an accountable owner before they are treated as small extensions.
